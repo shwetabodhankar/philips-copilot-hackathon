@@ -46,11 +46,12 @@ builder.Services.AddSwaggerGen(options =>
 
             **Current capabilities**
             - List all customers (`GET /customers`)
+            - Retrieve a customer's current details (`GET /customers/{id}`)
             - Add a new customer (`POST /customers`)
 
             **Not included (yet)**
             - Authentication / authorisation
-            - Customer retrieval or search
+            - Customer search
             - Update or delete operations
             """,
         Contact = new OpenApiContact
@@ -182,6 +183,31 @@ app.MapGet("/customers", async (AppDbContext db) =>
 .WithSummary("List all customers")
 .WithDescription("Returns every customer currently stored in the database, ordered by `id`.")
 .Produces<List<Customer>>(StatusCodes.Status200OK);
+
+app.MapGet("/customers/{id}", async (string id, AppDbContext db) =>
+{
+    if (!id.All(char.IsAsciiDigit) || !int.TryParse(id, out var customerId) || customerId < 1)
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["id"] = new[] { "Customer ID must contain only ASCII digits and be between 1 and 2147483647." }
+        });
+    }
+
+    var customer = await db.Customers.FindAsync(customerId);
+    return customer is null ? Results.NotFound() : Results.Ok(customer);
+})
+.WithName("GetCustomer")
+.WithTags("Customers")
+.WithSummary("Get a customer's current details")
+.WithDescription(
+    "Returns the requested customer's current stored id, firstName, lastName and email. " +
+    "The id must contain only ASCII decimal digits representing an integer from 1 to 2147483647. " +
+    "Returns 400 with a validation problem for an invalid id, or 404 without a customer record " +
+    "when a valid id has no matching customer.")
+.Produces<Customer>(StatusCodes.Status200OK)
+.ProducesValidationProblem(StatusCodes.Status400BadRequest)
+.Produces(StatusCodes.Status404NotFound);
 
 // POST /customers — adds a new customer and returns the created record.
 app.MapPost("/customers", async (AddCustomerRequest request, AppDbContext db) =>

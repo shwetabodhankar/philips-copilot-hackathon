@@ -1,16 +1,15 @@
 # Tasks
 
-Planning only: all implementation tasks remain unchecked. Deliver group 1 in
-one backend PR and group 2 in a separate frontend PR after the backend is
+Deliver group 1 in one backend PR and group 2 in a separate frontend PR after the backend is
 available. Both PRs use `Refs #1` and leave the feature open.
 
 ## 1. Backend (customer-api)
 
-- [ ] 1.1 Implement API-9 test-first: add a failing MSTest unit test using the existing in-memory host to distinguish two customers and retrieve the requested customer's updated stored email, then add `GET /customers/{id}` using the existing entity/context and verify the test passes. Name it `API9_...` with `[TestCategory("API-9")]`; record red/green evidence.
-- [ ] 1.2 Implement API-10 and API-11 test-first: add `API10_...` and `API11_...` unit tests with matching categories for an absent customer and valid IDs 1/2147483647 in an empty database, verify failure first, and make each return 404 without a customer record; verify both tests pass.
-- [ ] 1.3 Implement API-12 and API-13 test-first: add scenario-named/category-tagged unit cases for abc, 1.5, 0, -1 and 2147483648, then validate the string ID as ASCII decimal digits in the accepted range; verify every case returns 400 with no record and API-9 through API-11 remain green.
-- [ ] 1.4 Document API-9 through API-13 in endpoint Swagger metadata and the README API overview, removing the statements that individual retrieval is unimplemented; verify Swagger describes the GET endpoint's 200, 400 and 404 outcomes and that list/create behavior is unchanged.
-- [ ] 1.5 Run the backend's full unit and acceptance suites (`dotnet test backend\tests\CustomerManagement.UnitTests` and `dotnet test backend\tests\CustomerManagement.AcceptanceTests`) and complete the `backend-smoke-test` skill, including live verification of API-9 through API-13 and existing list/create behavior; record actual results and do not author acceptance tests during delivery.
+- [x] 1.1 Implement API-9 test-first: add a failing MSTest unit test using the existing in-memory host to distinguish two customers and retrieve the requested customer's updated stored email, then add `GET /customers/{id}` using the existing entity/context and verify the test passes. Name it `API9_...` with `[TestCategory("API-9")]`; record red/green evidence.
+- [x] 1.2 Implement API-10 and API-11 test-first: add `API10_...` and `API11_...` unit tests with matching categories for an absent customer and valid IDs 1/2147483647 in an empty database, verify failure first, and make each return 404 without a customer record; verify both tests pass.
+- [x] 1.3 Implement API-12 and API-13 test-first: add scenario-named/category-tagged unit cases for abc, 1.5, 0, -1 and 2147483648, then validate the string ID as ASCII decimal digits in the accepted range; verify every case returns 400 with no record and API-9 through API-11 remain green.
+- [x] 1.4 Document API-9 through API-13 in endpoint Swagger metadata and the README API overview, removing the statements that individual retrieval is unimplemented; verify Swagger describes the GET endpoint's 200, 400 and 404 outcomes and that list/create behavior is unchanged.
+- [x] 1.5 Run the backend's full unit and acceptance suites (`dotnet test backend\tests\CustomerManagement.UnitTests` and `dotnet test backend\tests\CustomerManagement.AcceptanceTests`) and complete the `backend-smoke-test` skill, including live verification of API-9 through API-13 and existing list/create behavior; record actual results and do not author acceptance tests during delivery.
 
 ## 2. Frontend (customer-web)
 

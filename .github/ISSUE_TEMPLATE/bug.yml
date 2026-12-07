@@ -1,0 +1,94 @@
+name: "Bug"
+description: Report something that is not working as intended.
+title: "[Bug]: "
+labels:
+  - "type: bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to report a defect. A bug is judged ready to pick up once it can be reliably reproduced and the correct behaviour is clear — how it gets fixed is worked out during the fix, not up front.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 1. Summary
+      description: >
+        One or two sentences describing what is broken.
+      placeholder: |
+        e.g. Creating a customer with a duplicate email returns a 500 instead of a validation error.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: 2. Steps to Reproduce
+      description: >
+        The exact sequence that triggers the problem. Someone who has never seen this bug should be able to follow these and hit it.
+      placeholder: |
+        1. Go to ...
+        2. Enter ...
+        3. Click ...
+        4. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behaviour
+    attributes:
+      label: 3. Expected Behaviour
+      description: >
+        What should have happened instead.
+      placeholder: |
+        e.g. The form should show "That email is already registered" and the request should return 400.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behaviour
+    attributes:
+      label: 4. Actual Behaviour
+      description: >
+        What actually happened. Include the error message, stack trace, or screenshot if you have one.
+      placeholder: |
+        e.g. The page hangs and the API returns 500 with "UNIQUE constraint failed: customers.email".
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 5. Environment
+      description: >
+        Where this was seen — branch or version, browser, operating system, or deployment.
+      placeholder: "e.g. main @ 5224b14, Chrome 126, macOS 14"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 6. Severity
+      description: >
+        How badly this affects users. If it is a live outage affecting people right now, close this and raise an Incident instead.
+      options:
+        - "Low - cosmetic or easily worked around"
+        - "Medium - a feature is degraded but usable"
+        - "High - a feature is unusable, no workaround"
+    validations:
+      required: true
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: 7. Open Questions and Blockers
+      description: >
+        Anything unresolved that would prevent someone starting on this.
+      placeholder: |
+        - Undecided: what the correct behaviour should be in a related edge case.
+        - Blocked by: another issue or a missing environment.
+
+        Write "None" if there is nothing outstanding.
+    validations:
+      required: false

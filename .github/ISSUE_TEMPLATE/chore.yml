@@ -1,0 +1,69 @@
+name: "Chore"
+description: Maintenance work with no direct change to how the product behaves.
+title: "[Chore]: "
+labels:
+  - "type: chore"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for housekeeping: dependency bumps, refactors, tooling, CI, documentation, cleanup. If the change alters what a user can do, it is a Feature or a Bug, not a chore.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 1. What Needs Doing
+      description: >
+        The specific piece of maintenance work.
+      placeholder: |
+        e.g. Upgrade the frontend from Next.js 14 to 15 and update the affected imports.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: 2. Why Now
+      description: >
+        The reason this is worth doing — the risk, cost or friction it removes. "Because it's out of date" is rarely enough on its own.
+      placeholder: |
+        e.g. We are two majors behind, security patches have stopped, and the upgrade gets harder the longer we leave it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope-boundary
+    attributes:
+      label: 3. Scope Boundary
+      description: >
+        What this chore does NOT include. Chores sprawl more than any other type of work, so name the edges explicitly.
+      placeholder: |
+        - Not included: rewriting the components that merely warn under the new version.
+        - Not included: changing any user-visible behaviour.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 4. Acceptance
+      description: >
+        How we will know this is done, and how we will know nothing broke.
+      placeholder: |
+        - The build and full test suite pass on the new version.
+        - No user-visible behaviour has changed.
+    validations:
+      required: true
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: 5. Open Questions and Blockers
+      description: >
+        Anything unresolved that would prevent someone starting on this.
+      placeholder: |
+        - Blocked by: another upgrade that has to land first.
+
+        Write "None" if there is nothing outstanding.
+    validations:
+      required: false

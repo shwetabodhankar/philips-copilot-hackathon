@@ -1,0 +1,40 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: false
+
+context: |
+  Small customer management training app for an AI-assisted development
+  hackathon. Keep changes small and readable; extend existing patterns.
+  A GitHub feature issue owns the business acceptance criteria (AC-n). An
+  OpenSpec change specifies how one feature is delivered; there are no task
+  issues. Backend tests are plain MSTest; frontend tests are Vitest with React
+  Testing Library. Do not use Gherkin, SpecFlow or Reqnroll.
+
+rules:
+  proposal:
+    - 'Reference the feature issue and list the AC-n IDs the change delivers.'
+    - 'State what is out of scope.'
+  specs:
+    - 'Use one capability per boundary - customer-api for HTTP API behaviour (scenario prefix API) and customer-web for browser UI behaviour (scenario prefix WEB).'
+    - 'Start every scenario title with a stable ID, for example "#### Scenario: API-1 Customers are listed in ID order".'
+    - 'Continue numbering from the highest ID for that prefix in openspec/specs and openspec/changes. Never renumber or reuse an ID; a removed scenario''s ID stays retired.'
+    - 'After each requirement''s SHALL or MUST sentence, add a line "Delivers #<feature issue> AC-n" naming every feature criterion it contributes to.'
+    - 'Write GIVEN/WHEN/THEN scenarios with concrete example values, and include failure and boundary cases.'
+    - 'Describe only behaviour observable at the boundary, not implementation.'
+  design:
+    - 'Extend the existing Minimal API, App Router and typed API client patterns. Add layers or dependencies only when a requirement needs them.'
+  tasks:
+    - 'Use one numbered task group per boundary - backend (customer-api) first, then frontend (customer-web). Each group is delivered as one pull request.'
+    - 'Name the scenario IDs each task implements.'
+    - 'End each group with a task to run that area''s full test suite.'
+
+operations:
+  apply:
+    guidance:
+      - 'Implement one task group per pull request.'
+      - 'For customer-api groups, follow the repository''s tdd skill if it exists - each API-n scenario gets at least one MSTest test that fails before the change and passes after it.'
+      - 'Name tests after their scenario ID - MSTest "API1_..." with [TestCategory("API-1")], Vitest it("WEB-1 ...").'
+      - 'Reference the feature issue in the pull request with "Refs #N" so it stays open.'
+  archive:
+    guidance:
+      - 'Archive only after the change has been verified. The pull request that archives the change closes the feature issue with "Closes #N".'

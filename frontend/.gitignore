@@ -1,0 +1,10 @@
+# Next.js
+.next/
+out/
+node_modules/
+next-env.d.ts
+
+# Misc
+.DS_Store
+*.log
+.env*.local

@@ -1,0 +1,110 @@
+name: "Feature"
+description: Define a business feature so its requirements are settled before an OpenSpec change is written to deliver it.
+title: "[Feature]: "
+labels:
+  - "type: feature"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to define a feature at the requirements level: what is wanted, why, and what "done" means for the business - not how it will be built. Once the requirements are settled, the team turns the feature into an OpenSpec change that specifies how it is delivered.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 1. Summary
+      description: >
+        One or two sentences describing the feature.
+      placeholder: |
+        e.g. Allow selecting a customer from the list to view their details on a dedicated page.
+    validations:
+      required: true
+
+  - type: textarea
+    id: background-and-motivation
+    attributes:
+      label: 2. Background and Business Motivation
+      description: >
+        Why this is wanted, in the terms the source material itself uses (a pain point, a cost, a risk, a missed opportunity).
+      placeholder: |
+        - Problem: what's missing or painful today.
+        - Motivation: the business reason this matters now.
+    validations:
+      required: true
+
+  - type: textarea
+    id: source-material
+    attributes:
+      label: 3. Source Material
+      description: >
+        Links or references to the transcripts, issues, conversations, or other material this feature definition was derived from.
+      placeholder: |
+        - transcripts/meeting-01.md
+        - transcripts/meeting-02.md
+        - Issue #N
+    validations:
+      required: true
+
+  - type: textarea
+    id: confirmed-requirements
+    attributes:
+      label: 4. Confirmed Requirements
+      description: >
+        What two different people would build the same thing from. Each item should be traceable to the source material.
+      placeholder: |
+        - <requirement> - source: <reference>
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: 5. Out of Scope / Deferred
+      description: >
+        Anything explicitly discussed and deliberately not included in this feature, so nobody assumes it's bundled in.
+      placeholder: |
+        - <deferred item> - deferred because: <reason>
+
+        Write "None" if nothing was explicitly deferred.
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: 6. Provisional Acceptance Criteria
+      description: >
+        Observable, checkable outcomes - only for what is confirmed above. Do not write a criterion for anything still listed as an open question.
+
+
+        Give each criterion a stable ID (AC-1, AC-2, ...) so the OpenSpec change can name
+        exactly which ones each of its requirements delivers, and tests can be traced back to
+        a specific criterion. Never reuse or renumber an ID once assigned; if a criterion is
+        dropped later, mark it "withdrawn" rather than deleting it or reassigning its number.
+
+
+        Phrase each one as a business-facing Given/When/Then scenario wherever practical.
+        Feature verification checks the complete business outcome. The OpenSpec change
+        derives its own API-n and WEB-n scenarios at the API and browser boundaries, with a
+        "Delivers" line naming the AC IDs each requirement contributes to, without rewriting
+        the feature criteria. A UI journey does not become a backend test verbatim: each API-n
+        scenario does, as a plain MSTest unit test in `CustomerManagement.UnitTests` named
+        after its scenario ID. Test expectations must not be derived from finished code.
+      placeholder: |
+        - AC-1: Given <context>, when <action>, then <observable outcome>
+        - AC-2: Given <context>, when <action>, then <observable outcome>
+    validations:
+      required: true
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: 7. Open Questions
+      description: >
+        Anything a builder would need to know that the source material does not yet settle. This is what determines whether requirements are actually complete.
+      placeholder: |
+        - <unresolved question>
+
+        Write "None" if there is nothing outstanding.
+    validations:
+      required: false

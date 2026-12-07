@@ -1,0 +1,55 @@
+name: Bootstrap template issues
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bootstrap-template-issues
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    if: >-
+      github.repository != 'epam-agent-forge/philips-hackathon' &&
+      !github.event.repository.is_template &&
+      !github.event.repository.fork &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: write
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Create and verify starter issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = './.github/bootstrap-issues/bootstrap.cjs';
+            if (!fs.existsSync(path)) {
+              core.info('Bootstrap files already removed by a completed run.');
+              return;
+            }
+            await require(path)({ github, context, core });
+
+      - name: Remove bootstrap files after successful creation
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ ! -d .github/bootstrap-issues ]; then
+            echo "Bootstrap files already removed by a completed run."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r -- .github/workflows/bootstrap-issues.yml .github/bootstrap-issues
+          git commit -m "chore: remove template bootstrap files"
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"

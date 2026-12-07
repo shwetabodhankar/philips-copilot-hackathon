@@ -1,0 +1,83 @@
+name: Flag uncategorised issues
+
+# Ensures every issue carries exactly one type. This is deliberately a plain
+# deterministic workflow rather than an agentic one: "does this issue have a
+# type: * label?" is a boolean fact, not a judgement, and asking a model to
+# answer it would be slower, costlier and less reliable than reading the array.
+#
+# The type: * labels are otherwise owned by the issue templates, which apply
+# them at creation. This workflow exists for the issues that arrive without one:
+# blank issues, issues opened through the API, and anything a human strips the
+# type off.
+#
+# It is the only workflow permitted to add or remove "type: UNCATEGORISED".
+
+on:
+  issues:
+    types: [opened, labeled, unlabeled, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+# An issue can pick up and shed labels in quick succession — a template applying
+# its type immediately after creation is the common case. Letting those runs
+# overlap risks two of them racing to add and remove the flag. Serialise per
+# issue and let the later run win, since it sees the newer label set.
+concurrency:
+  group: flag-uncategorised-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  flag:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Add or remove the uncategorised flag
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const FLAG = "type: UNCATEGORISED";
+
+            // Re-read the issue rather than trusting the event payload: on a
+            // `labeled` event the payload can lag the template's own label
+            // application, and acting on a stale list is how the flag gets
+            // added to an issue that already has a perfectly good type.
+            const { data: issue } = await github.rest.issues.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+            });
+
+            const names = issue.labels.map((label) =>
+              typeof label === "string" ? label : label.name
+            );
+
+            const hasFlag = names.includes(FLAG);
+            const hasRealType = names.some(
+              (name) => name.startsWith("type: ") && name !== FLAG
+            );
+
+            if (hasRealType && hasFlag) {
+              core.info(`Issue has a real type; removing "${FLAG}".`);
+              await github.rest.issues.removeLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                name: FLAG,
+              });
+              return;
+            }
+
+            if (!hasRealType && !hasFlag) {
+              core.info(`Issue has no type; adding "${FLAG}".`);
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                labels: [FLAG],
+              });
+              return;
+            }
+
+            core.info("Nothing to do — the flag already matches the issue's type.");

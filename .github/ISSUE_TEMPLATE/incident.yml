@@ -1,0 +1,82 @@
+name: "Incident"
+description: Report a live problem that is affecting people right now and needs urgent attention.
+title: "[Incident]: "
+labels:
+  - "type: incident"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template only for a problem happening **now** that is affecting real users. Incidents are deliberately not gated on requirements or design — capture what you know, raise it, and start work. If nobody is currently affected, raise a Bug instead.
+
+  - type: textarea
+    id: what-is-broken
+    attributes:
+      label: 1. What Is Broken
+      description: >
+        The observable failure, in plain terms.
+      placeholder: |
+        e.g. The customer list returns 502 for all users. The create form appears to submit but nothing is saved.
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: 2. Impact and Blast Radius
+      description: >
+        Who is affected, how many, and what they cannot do. Include anything known to be at risk, such as data loss.
+      placeholder: |
+        - Affected: all users of the Customer Management app.
+        - Cannot: view or create customers.
+        - At risk: submissions made in the last hour may not have persisted.
+    validations:
+      required: true
+
+  - type: input
+    id: started
+    attributes:
+      label: 3. When It Started
+      description: >
+        When the problem was first observed, and what changed around that time if known.
+      placeholder: "e.g. ~09:40 UTC today, shortly after the deploy of 5224b14"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 4. Severity
+      description: >
+        How severe this is right now.
+      options:
+        - "SEV3 - degraded, users have a workaround"
+        - "SEV2 - a major function is unavailable"
+        - "SEV1 - total outage or data loss in progress"
+    validations:
+      required: true
+
+  - type: textarea
+    id: mitigation
+    attributes:
+      label: 5. Mitigation So Far
+      description: >
+        What has already been tried or put in place. Write "Nothing yet" if this is the first report — that is a perfectly valid answer and should not delay raising the incident.
+      placeholder: |
+        - Rolled back to the previous deploy at 09:55 UTC — no effect.
+        - Nothing yet.
+    validations:
+      required: true
+
+  - type: textarea
+    id: blockers
+    attributes:
+      label: 6. Blockers
+      description: >
+        Anything genuinely preventing work on this right now — missing access, an unavailable dependency, an unreachable owner. Only a real blocker belongs here; an incident should otherwise be picked up immediately.
+      placeholder: |
+        - Blocked by: no production database access on the on-call rota.
+
+        Write "None" if nothing is preventing work starting.
+    validations:
+      required: false

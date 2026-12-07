@@ -1,0 +1,49 @@
+# Label definitions for this repository.
+#
+# This file is the source of truth for labels. The "Sync labels" workflow
+# (.github/workflows/labels.yml) applies it whenever this file changes on the
+# default branch, so a fresh clone or fork can recreate the label set exactly.
+#
+# The sync is authoritative in both directions: a label absent from this file is
+# deleted from the repository, and deleting a label removes it from every issue
+# and pull request that carried it. Edit with that in mind.
+#
+# Colours group the two families visually - warm shades for status,
+# conventional hues for type.
+
+# Status - where a piece of work has got to.
+- name: "status: needs-requirements"
+  color: "d93f0b"
+  description: The requirements are not yet defined
+
+- name: "status: ready"
+  color: "0e8a16"
+  description: Ready to be picked up and implemented
+
+- name: "status: blocked"
+  color: "b60205"
+  description: Cannot proceed until a dependency or open question is resolved
+
+# Type - the nature of the work.
+- name: "type: feature"
+  color: "0075ca"
+  description: New functionality, or an enhancement to existing functionality
+
+- name: "type: bug"
+  color: "d73a4a"
+  description: Something is not working as intended
+
+- name: "type: incident"
+  color: "e11d21"
+  description: A live problem requiring urgent attention
+
+- name: "type: chore"
+  color: "cfd3d7"
+  description: Maintenance work with no direct change to behaviour
+
+# Triage — applied automatically when an issue carries no type at all. Deliberately
+# a loud red so an untyped issue is obvious at a glance in the list view. Managed
+# solely by the deterministic .github/workflows/label-uncategorised.yml workflow.
+- name: "type: UNCATEGORISED"
+  color: "ff0000"
+  description: No type has been set — triage this issue and give it a real type

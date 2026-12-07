@@ -1,0 +1,43 @@
+name: PR Template Gate
+
+# Fails the pull request when its description does not follow
+# .github/pull_request_template.md. "edited" reruns the check after a
+# description-only correction, without needing another commit.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-template-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-template-gate:
+    name: pr-template-gate
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out the checker from the base branch so a pull request cannot
+      # weaken the gate that judges its own description.
+      - name: Check out PR template checker
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/check-pr-template.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The description is untrusted text: pass it only through the
+      # environment, never interpolated into the shell command.
+      - name: Check pull request description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-pr-template.mjs

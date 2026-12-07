@@ -16,6 +16,43 @@ Your deliverables are:
 Keep the skill short and precise so that you leave time to deliver the
 backend.
 
+### Talking pitch: why are we doing this?
+
+> We are not just asking AI to build an endpoint and then write tests that
+> agree with its own code. We are teaching it to demonstrate missing behavior
+> first, then make the smallest change that satisfies an agreed requirement.
+> You define the working discipline in a reusable skill, watch the evidence,
+> and decide whether the result deserves to be merged.
+
+TDD means **test-driven development**. Work one behavior at a time:
+
+```text
+Approved API scenario
+        |
+        v
+Write a test --> RED: observe the expected behavioral failure
+                         |
+                         v
+                GREEN: implement enough to pass
+                         |
+                         v
+                REFACTOR: improve safely, if needed
+                         |
+                         v
+                   Next scenario
+```
+
+The three parts have different jobs:
+
+| Part | Its job | Your responsibility |
+| --- | --- | --- |
+| OpenSpec change | Defines what the API must do | Understand the scenarios and preserve their meaning |
+| `tdd` skill, which you author | Defines how development proceeds | Check that it requires real failures and honest evidence |
+| Backend Engineer | Delivers the backend task group as a PR | Review tests, code, evidence and scope before merging |
+
+A green test is useful only if it checks the required behavior. Being able
+to explain why it failed before the change is part of the learning outcome.
+
 ## Starting point
 
 The backend is a .NET 10 Minimal API in `backend/src/CustomerManagement.Api`.
@@ -51,7 +88,8 @@ YAML frontmatter whose `name` is `tdd`, matching its folder, and a
 
 1. Read the change's `customer-api` scenarios and treat them as fixed. It
    never rewrites, drops or invents a scenario, and it stops and reports when
-   one is unclear or contradicts the code.
+   one is unclear or conflicts with another requirement. Missing
+   implementation is expected during TDD, not a reason to rewrite a scenario.
 2. Work one scenario at a time: red, then green, then refactor, before
    starting the next.
 3. Cover each scenario with one or more MSTest unit tests in
@@ -76,8 +114,9 @@ Check the skill yourself before you use it. If it is vague about what counts
 as a failing test, or lets the agent change the scenarios, the evidence it
 produces cannot be relied on.
 
-If Copilot does not list your new skill, run `/skills reload` to make it
-visible.
+Confirm that your Copilot interface can discover and load the new skill
+before delivery starts. If it cannot, check its skill-discovery support and
+the skill's location and frontmatter rather than assuming it was loaded.
 
 ### Deliver the backend
 
@@ -93,6 +132,186 @@ The agent raises a pull request into `main`. Before you merge it, check that:
   tasks.
 
 When the required checks are green, review the code and merge it yourself.
+
+### Practical checkpoints and command examples
+
+The commands below are PowerShell examples to run when you undertake the
+exercise, not evidence that checks have already passed. Equivalent commands
+in another shell are fine. They support your investigation and verification;
+you still author the skill, decide what each test proves and review the result.
+
+#### Establish a safe starting point
+
+Start at the repository root with a clean working tree. Keep unrelated
+walkthrough documentation changes separate from the backend delivery PR.
+Check your branch before creating another one:
+
+```powershell
+git status --short
+git branch --show-current
+```
+
+If you still need a backend branch, create one from the approved change on
+the latest remote `main`:
+
+```powershell
+git fetch origin
+git switch -c feat/customer-details-api origin/main
+```
+
+Do not run the branch-creation command again if that branch already exists.
+Confirm the required tools and planning input:
+
+```powershell
+dotnet --version
+openspec --version
+openspec validate add-customer-details --strict
+openspec status --change add-customer-details
+```
+
+The .NET SDK must be 10 and OpenSpec must be `2.1.1`. Planning artifacts being
+complete does not mean the backend has been implemented. If the approved
+change is absent, obtain the facilitator's reference change before proceeding.
+
+#### Know what the supplied scenarios require
+
+Read the [API delta](../openspec/changes/add-customer-details/specs/customer-api/spec.md)
+and [task groups](../openspec/changes/add-customer-details/tasks.md), not just
+their filenames. The reference change currently contains:
+
+| Scenario | Behavior to prove |
+| --- | --- |
+| API-9 | Return the selected customer's current record, not another customer or an old email |
+| API-10 | Return 404 for a valid ID whose customer is missing |
+| API-11 | Accept IDs 1 and 2147483647 as valid; absent records still return 404 |
+| API-12 | Return 400 for malformed IDs such as `abc` and `1.5` |
+| API-13 | Return 400 for out-of-range IDs such as `0`, `-1` and `2147483648` |
+
+Use the approved spec as the contract if the facilitator's reference differs.
+For each scenario, explain the data setup, the request and the observable
+assertions before accepting an agent's test. Include status, returned field
+values and the absence of an unrelated customer record where applicable.
+
+Prepare data through `CustomerApiFactory` and its isolated database. For
+freshness, change the test database record; do not add an update endpoint.
+Review the seven skill requirements above before starting Backend Engineer.
+Its delivery scope is only the backend group of `add-customer-details`.
+
+#### Observe and retain one red/green cycle
+
+For example, focus on API-9 with the command below. Substitute the current
+scenario ID as you proceed:
+
+```powershell
+dotnet test backend\tests\CustomerManagement.UnitTests --filter "TestCategory=API-9"
+```
+
+Run it after writing the test but before implementing that behavior. A
+missing test, failed restore or compile error is not red evidence. Check
+that the intended test actually ran and failed on the expected assertion.
+After the smallest production change, run the same command again.
+
+To retain the real output outside the repository:
+
+```powershell
+$evidence = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $evidence | Out-Null
+$scenario = 'API-9'
+$phase = 'red'
+
+dotnet test backend\tests\CustomerManagement.UnitTests `
+    --filter "TestCategory=$scenario" `
+    --logger "trx;LogFileName=$scenario-$phase.trx" `
+    --results-directory $evidence 2>&1 |
+    Tee-Object -FilePath (Join-Path $evidence "$scenario-$phase.txt")
+
+$testExitCode = $LASTEXITCODE
+Write-Output "Exit code: $testExitCode"
+Write-Output "Evidence directory: $evidence"
+```
+
+After implementation, set `$phase = 'green'` and rerun the `dotnet test`
+command through the exit-code reporting lines, keeping the same evidence
+directory. Set `$scenario` for each later scenario. Read the text/TRX results:
+a nonzero exit code alone does not establish a behavioral failure, and a
+zero exit code with no matching tests does not establish a pass.
+
+Do not invent output or use illustrative output as actual PR evidence.
+
+#### Recognize pre-existing coverage and false positives
+
+An unimplemented route can already return 404. Therefore a missing-customer
+test can pass even before individual retrieval exists. Review it alongside
+the successful-retrieval scenario rather than treating that 404 as proof of
+a working endpoint.
+
+Implementing one scenario can also satisfy another. Record a passing
+before-run as pre-existing coverage; never break the code just to manufacture
+red evidence. Each scenario must still have its own correctly named and
+categorized tests and a recorded passing run.
+
+A useful review question is whether an integer route constraint would
+produce the required response for malformed IDs. Check the observed behavior
+against the spec rather than assuming framework defaults match it.
+
+#### Check regressions and the live API separately
+
+Once every backend scenario is covered, run both full backend suites:
+
+```powershell
+dotnet test backend\tests\CustomerManagement.UnitTests
+dotnet test backend\tests\CustomerManagement.AcceptanceTests
+openspec validate --all --strict
+```
+
+Run existing acceptance tests; do not author new acceptance tests during
+delivery. If dependencies are missing, restore the required dependencies and
+rerun; do not report the environment failure as a scenario's red result.
+
+Use `backend-smoke-test` for the separate live verification. It runs both
+backend suites and checks list/create behavior, validation and Swagger.
+Additionally verify the new endpoint's approved success, missing-record and
+invalid-ID scenarios. Use a disposable SQLite database for live checks so
+normal customer records are not modified. Stop only the API process started
+for those checks and clean up its temporary database afterwards.
+
+The MSTest unit tests must still work without that API process running.
+
+#### Review the evidence and PR scope
+
+Prepare one evidence row per actual scenario:
+
+| Scenario | Actual test names | Before implementation | After implementation |
+| --- | --- | --- | --- |
+| Each API-n from the approved change | Scenario-named MSTest tests | Actual assertion failure, or explained pre-existing coverage | Actual passing output |
+
+This table describes the required evidence shape; replace it with real
+scenario rows and results. Include exact commands and their output inside
+the corresponding fenced blocks in the
+[PR template](../.github/pull_request_template.md).
+
+Save the completed PR description outside the repository and validate it
+before submission. For example, after creating the temporary body file:
+
+```powershell
+$prBodyPath = Join-Path $env:TEMP 'customer-details-backend-pr.md'
+$env:PR_BODY = Get-Content -Raw $prBodyPath
+node scripts\check-pr-template.mjs
+```
+
+Require exit code 0. Use `Refs #1` if #1 is the feature linked by your
+proposal; substitute its actual number otherwise. Do not close the feature.
+Inspect the final changed-file list and confirm:
+
+- The authored `tdd` skill is included or already available on `main`.
+- Backend source, unit tests and directly affected documentation match the
+  approved backend tasks.
+- Only completed backend checkboxes are ticked in `tasks.md`.
+- The specs, proposal, design, frontend and acceptance-test source are unchanged.
+- No local database, evidence logs, secrets or build output is included.
+
+Backend Engineer opens the PR; a human reviews and merges it after required
+checks pass. Do not duplicate the PR or push directly to protected `main`.
 
 ## Constraints
 
@@ -119,3 +338,5 @@ When the required checks are green, review the code and merge it yourself.
 - For each scenario, `dotnet test --filter "TestCategory=API-n"`, using its
   ID, runs that scenario's tests and they pass. The full backend test suite
   also passes on `main`.
+- You can explain one genuine red/green cycle and distinguish it from a
+  compile/setup failure, a test that never ran and pre-existing coverage.

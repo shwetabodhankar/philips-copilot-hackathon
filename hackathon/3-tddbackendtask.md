@@ -226,6 +226,66 @@ freshness, change the test database record; do not add an update endpoint.
 Review the seven skill requirements above before starting Backend Engineer.
 Its delivery scope is only the backend group of `add-customer-details`.
 
+#### Create and review the `tdd` skill before implementation
+
+The skill is a Markdown instruction file, not a C# class, test project or
+package to install. You create it in the repository so Backend Engineer can
+load the same development discipline for each scenario.
+
+**Create the file.** From the repository root, when you are ready to do the
+exercise:
+
+```powershell
+if (Test-Path .github\skills\tdd\SKILL.md) {
+    throw 'The tdd skill already exists. Review it instead of overwriting it.'
+}
+New-Item -ItemType Directory -Force -Path .github\skills\tdd | Out-Null
+New-Item -ItemType File -Path .github\skills\tdd\SKILL.md | Out-Null
+```
+
+Open `.github/skills/tdd/SKILL.md` in your editor. Begin with this frontmatter
+and title; this is only a starting structure, not the completed skill:
+
+```markdown
+---
+name: tdd
+description: Use when implementing an approved OpenSpec customer-api task group test-first with MSTest and scenario-level red-green-refactor evidence.
+---
+
+# Backend test-driven development
+```
+
+**Write its instructions with Copilot.** Read the seven skill requirements
+in the original exercise and the
+[backend unit-test conventions](../.github/instructions/backend-unit-tests.instructions.md).
+Use those as the criteria for the body you author. Organize it so a reviewer
+can identify:
+
+| Skill section | What the instructions must settle |
+| --- | --- |
+| Read the contract | Which approved files to read, why scenarios are fixed, and when to stop for clarification |
+| One-scenario development cycle | Test-first ordering, what qualifies as red, minimal green and safe refactoring |
+| Test conventions | MSTest names/categories, the existing factory and isolated data |
+| Evidence | Actual commands and output per scenario, including honest pre-existing coverage |
+| Completion and boundaries | Full backend suites, live smoke verification, no frontend/spec changes and no automatic merge |
+
+Do not merely write "follow TDD". Make the pass/fail rules concrete enough
+that you can spot a skipped red run, a compile failure presented as red, or a
+test that never ran. Do not copy the feature's scenarios into the skill:
+it must read the selected change and remain reusable for other backend work.
+
+**Review before using it.** Confirm the YAML block is closed, `name: tdd`
+matches the folder, the description explains when to use it, and every one
+of the seven requirements is covered. Confirm Copilot actually loads this
+file and can identify the fixed-spec, behavioral-red and evidence rules.
+File existence alone does not demonstrate that the skill was discovered.
+
+Only after that review should Backend Engineer deliver the backend task
+group using `openspec-apply-change` and `tdd`. Keep skill authoring separate
+from application implementation so you can inspect the working rules first.
+The authored skill must be included in the eventual delivery PR unless it
+has already landed on `main`.
+
 #### Observe and retain one red/green cycle
 
 For example, focus on API-9 with the command below. Substitute the current

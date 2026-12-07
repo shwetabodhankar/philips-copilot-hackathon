@@ -162,14 +162,17 @@ The three parts have different jobs:
 A green test is useful only if it checks the required behavior. Being able
 to explain why it failed before the change is part of the learning outcome.
 
-### Practical checkpoints and command examples
+### Step-by-step workflow: commands and copy-paste prompts
 
 The commands below are PowerShell examples to run when you undertake the
 exercise, not evidence that checks have already passed. Equivalent commands
 in another shell are fine. They support your investigation and verification;
 you still author the skill, decide what each test proves and review the result.
 
-#### Establish a safe starting point
+Run PowerShell blocks in a terminal. Paste the plain-text prompts into
+Copilot, not the terminal. Stop at each review checkpoint before continuing.
+
+#### Step 1: Establish a safe starting point
 
 Start at the repository root with a clean working tree. Keep unrelated
 walkthrough documentation changes separate from the backend delivery PR.
@@ -185,7 +188,7 @@ the latest remote `main`:
 
 ```powershell
 git fetch origin
-git switch -c feat/customer-details-api origin/main
+git switch --no-track -c feat/customer-details-api origin/main
 ```
 
 Do not run the branch-creation command again if that branch already exists.
@@ -202,7 +205,7 @@ The .NET SDK must be 10 and OpenSpec must be `2.1.1`. Planning artifacts being
 complete does not mean the backend has been implemented. If the approved
 change is absent, obtain the facilitator's reference change before proceeding.
 
-#### Know what the supplied scenarios require
+#### Step 2: Read the approved scenarios
 
 Read the [API delta](../openspec/changes/add-customer-details/specs/customer-api/spec.md)
 and [task groups](../openspec/changes/add-customer-details/tasks.md), not just
@@ -226,14 +229,51 @@ freshness, change the test database record; do not add an update endpoint.
 Review the seven skill requirements above before starting Backend Engineer.
 Its delivery scope is only the backend group of `add-customer-details`.
 
-#### Create and review the `tdd` skill before implementation
+#### Step 3: Create the `tdd` skill with Copilot
 
 The skill is a Markdown instruction file, not a C# class, test project or
 package to install. You create it in the repository so Backend Engineer can
 load the same development discipline for each scenario.
 
-**Create the file.** From the repository root, when you are ready to do the
-exercise:
+**Recommended: paste this into Copilot.** This requests only the skill file,
+not the backend implementation:
+
+```text
+Create .github/skills/tdd/SKILL.md for this repository.
+If the file already contains instructions, review it and report gaps
+instead of overwriting it. If it is empty, fill it.
+
+First read hackathon/3-tddbackendtask.md, the backend unit-test and API
+instructions, and .github/agents/backend-engineer.agent.md.
+
+Use YAML frontmatter with name: tdd and a description explaining when
+to use the skill. Keep its body concise and reusable across approved
+OpenSpec customer-api changes rather than copying this feature's scenarios.
+
+Make the skill require:
+1. Read the selected change's approved API-n scenarios as fixed contracts.
+   Never rewrite, remove or invent scenarios. Ask about real ambiguity.
+2. Work one scenario at a time: red, green, then useful refactoring.
+3. Use plain MSTest unit tests, scenario-prefixed names and matching
+   TestCategory values. Reuse CustomerApiFactory and isolated SQLite.
+4. Write tests before production behavior changes. Run them and record
+   the expected assertion failure. Build/setup errors or zero discovered
+   tests do not count as red. Record already-passing behavior honestly.
+5. Make the smallest production change, run the same tests until green,
+   refactor safely and run the complete backend suites at completion.
+6. Preserve one evidence row per scenario with actual commands, test
+   names, failing or pre-existing results, and passing output.
+7. Stay backend-only. Do not write acceptance tests, change specs,
+   implement frontend work, merge PRs or close the feature.
+
+Require backend-smoke-test before declaring backend delivery complete.
+Do not implement the endpoint, write tests, tick tasks or open a PR now.
+Stop after creating or reviewing the skill and explain how it covers
+the seven requirements.
+```
+
+**Alternative: create the file manually.** Use this only if you are not
+having Copilot create it. From the repository root:
 
 ```powershell
 if (Test-Path .github\skills\tdd\SKILL.md) {
@@ -274,7 +314,24 @@ that you can spot a skipped red run, a compile failure presented as red, or a
 test that never ran. Do not copy the feature's scenarios into the skill:
 it must read the selected change and remain reusable for other backend work.
 
-**Review before using it.** Confirm the YAML block is closed, `name: tdd`
+#### Step 4: Review the skill without starting implementation
+
+Paste this into Copilot after Step 3:
+
+```text
+Review .github/skills/tdd/SKILL.md against the seven required behaviors
+in hackathon/3-tddbackendtask.md and the backend test conventions.
+Do not edit files or start implementing.
+
+Report whether it enforces fixed scenarios, isolated MSTest tests,
+correct names/categories, real behavioral red evidence, minimal green,
+pre-existing coverage, refactoring, full suites and per-scenario evidence.
+
+Identify any gaps. Confirm whether you can actually load the tdd skill;
+do not infer that it loaded just because the file exists.
+```
+
+Confirm the YAML block is closed, `name: tdd`
 matches the folder, the description explains when to use it, and every one
 of the seven requirements is covered. Confirm Copilot actually loads this
 file and can identify the fixed-spec, behavioral-red and evidence rules.
@@ -286,7 +343,54 @@ from application implementation so you can inspect the working rules first.
 The authored skill must be included in the eventual delivery PR unless it
 has already landed on `main`.
 
-#### Observe and retain one red/green cycle
+#### Step 5: Hand off to Backend Engineer and inspect the first red run
+
+Use the supplied Backend Engineer agent in your Copilot interface. First
+request a bounded red-only checkpoint:
+
+```text
+Use the repository tdd skill and openspec-apply-change for
+add-customer-details, customer-api task group only.
+
+Read the approved change, its API spec, backend tasks and repository
+instructions. Start with API-9. Write only its MSTest unit test coverage,
+reuse CustomerApiFactory and run the API-9 category.
+
+Show the exact command, discovered tests and actual failure output.
+Explain why the failure is caused by missing expected behavior rather
+than compilation, environment setup or a test that never ran.
+If it already passes, report pre-existing coverage honestly.
+
+Stop before changing production code. Do not tick unfinished tasks,
+change planning contracts, start frontend work or create a PR.
+```
+
+Read the result before continuing. Once satisfied, use this continuation:
+
+```text
+Continue delivering only the customer-api task group of
+add-customer-details using the reviewed tdd skill.
+
+Make API-9 green, then work through each remaining API scenario
+one at a time with red-green-refactor. Record pre-existing coverage
+when a scenario already passes; never manufacture a failure.
+
+Preserve the approved scenarios. Write unit tests, not acceptance tests.
+Update Swagger and directly affected README documentation.
+Tick only completed backend tasks; leave frontend tasks unchecked.
+
+Run both full backend suites and backend-smoke-test, plus live checks
+for API-9 through API-13 using a disposable database, not customers.db.
+Record actual evidence and stop any API process you started.
+
+Stop for human review with the proposed file list and scenario evidence.
+Do not open or merge a PR, archive the change, close #1, or start frontend work.
+```
+
+The scenarios in the approved change take precedence if its IDs differ.
+Do not continue until any reported ambiguity or real test failure is resolved.
+
+#### Step 6: Inspect and retain each red/green cycle
 
 For example, focus on API-9 with the command below. Substitute the current
 scenario ID as you proceed:
@@ -327,7 +431,7 @@ zero exit code with no matching tests does not establish a pass.
 
 Do not invent output or use illustrative output as actual PR evidence.
 
-#### Recognize pre-existing coverage and false positives
+##### Recognize pre-existing coverage and false positives
 
 An unimplemented route can already return 404. Therefore a missing-customer
 test can pass even before individual retrieval exists. Review it alongside
@@ -343,7 +447,7 @@ A useful review question is whether an integer route constraint would
 produce the required response for malformed IDs. Check the observed behavior
 against the spec rather than assuming framework defaults match it.
 
-#### Check regressions and the live API separately
+#### Step 7: Confirm regression and live verification
 
 Once every backend scenario is covered, run both full backend suites:
 
@@ -365,8 +469,10 @@ normal customer records are not modified. Stop only the API process started
 for those checks and clean up its temporary database afterwards.
 
 The MSTest unit tests must still work without that API process running.
+If Backend Engineer already ran these exact checks and recorded their output,
+review that evidence; the blocks also let you verify the results independently.
 
-#### Review the evidence and PR scope
+#### Step 8: Review the evidence and open the backend PR
 
 Prepare one evidence row per actual scenario:
 
@@ -399,8 +505,35 @@ Inspect the final changed-file list and confirm:
 - The specs, proposal, design, frontend and acceptance-test source are unchanged.
 - No local database, evidence logs, secrets or build output is included.
 
-Backend Engineer opens the PR; a human reviews and merges it after required
-checks pass. Do not duplicate the PR or push directly to protected `main`.
+After reviewing the evidence and resolving scope issues, give Backend Engineer
+this final handoff:
+
+```text
+Prepare the backend delivery PR for add-customer-details against main.
+
+Check git status and the complete diff against origin/main first.
+If unrelated walkthrough documentation or other changes are included,
+stop and report the scope issue rather than discarding or hiding them.
+Check for an existing PR for this branch before creating another.
+
+Use the complete .github/pull_request_template.md unchanged in structure.
+Use Refs #1, not Closes #1. Include one evidence row for every API
+scenario, the exact commands and their actual output, and all limitations.
+
+Save the draft body outside the repository and validate it with
+scripts/check-pr-template.mjs. Require exit code 0 before submission.
+Commit the reviewed delivery changes with the repository's required
+Co-authored-by trailer. Push explicitly to the current feature branch
+on origin and set that same-named branch as upstream, never origin/main.
+
+Create one PR to main, then read it back to verify its body and file list.
+Report its URL and check status. Do not merge, close the feature,
+archive the change or start frontend work.
+```
+
+Substitute the actual feature number if it is not #1. A human reviews and
+merges after required checks pass. Do not duplicate the PR or push directly
+to protected `main`.
 
 ### Teaching notes and review questions
 

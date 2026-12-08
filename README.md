@@ -13,11 +13,12 @@ code for the repository's AI-assisted software development hackathon.
 - **API documentation:** Swagger / OpenAPI, enabled in Development
 - **Authentication:** not implemented
 
-The app lists and creates customers through `GET /customers` and
-`POST /customers`. The POST request accepts `firstName`, `lastName` and `email`;
-the API validates the fields and returns the created customer with its generated
-ID. `GET /customers/{id}`, authentication, search, update and delete are not
-implemented.
+The API lists, retrieves and creates customers through `GET /customers`,
+`GET /customers/{id}` and `POST /customers`. The POST request accepts
+`firstName`, `lastName` and `email`; the API validates the fields and returns
+the created customer with its generated ID. The current web interface still
+lists and creates customers; the customer-details page is separate frontend
+work. Authentication, search, update and delete are not implemented.
 
 Main directories:
 
@@ -73,6 +74,21 @@ curl -X POST http://localhost:5154/customers \
   -H "Content-Type: application/json" \
   -d '{"firstName":"Ada","lastName":"Lovelace","email":"ada@example.com"}'
 ```
+
+Retrieve one customer's current stored details using its ID:
+
+```bash
+curl -i http://localhost:5154/customers/2
+```
+
+`GET /customers/{id}` returns `200 OK` with a JSON object containing `id`,
+`firstName`, `lastName` and `email` when the customer exists. A valid ID without
+a matching record returns `404 Not Found`, without another customer's record.
+IDs must contain only ASCII decimal digits representing an integer from 1 to
+2147483647 inclusive. Invalid IDs such as `abc`, `1.5`, `0`, `-1` and
+`2147483648` return `400 Bad Request` with a validation-problem response.
+Each request reads the current stored record, including changes made before
+the request; list/create behavior is unchanged.
 
 The local SQLite database is
 `backend/src/CustomerManagement.Api/customers.db`. Development startup creates

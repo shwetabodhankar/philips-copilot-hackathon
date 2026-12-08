@@ -64,3 +64,72 @@ month. Then keep it, change it further, or disable or remove it.
   repository.
 - The workflow is either still enabled on `main` or has been disabled or
   removed, according to your decision.
+
+---
+
+## Supplement: talking pitch and step-by-step prompts
+
+### Talking pitch
+
+- "A useful automation is not just one that runs. It produces evidence or a
+  result that helps this repository."
+- "We will adapt one workflow, inspect its access, run it once and judge its
+  output rather than trusting its name."
+- "Keeping it is a decision: weigh useful findings against noise, cost and
+  maintenance."
+
+### Steps
+
+- **1. Compare candidates before installing.** Send:
+
+  ```text
+  Use agentic-workflows to assess daily-test-improver and
+  daily-malicious-code-scan from githubnext/agentics for this repository.
+  Read their current sources and relevant documentation.
+  Compare purpose, triggers, permissions, network access, outputs and likely
+  noise/cost. Recommend one useful adaptation. Stop for my choice; do not edit
+  files, install anything or run remote workflows.
+  ```
+
+- **2. Adapt only the selected workflow.** After choosing, send:
+
+  ```text
+  Add only the workflow I selected using gh aw on a separate branch.
+  Make the agreed repository-specific adaptation and explain the changed scope.
+  Use copilot-requests: write with minimum read-only repository permissions,
+  supported safe outputs and only necessary network access; no PAT.
+  Keep recurring execution disabled unless I explicitly approve its schedule.
+  Edit the Markdown source and compile the lock; never hand-edit generated YAML.
+  Do not enable other scanners, trigger a run or open a PR yet.
+  ```
+
+- **3. Review the source and lock, then authorize a PR.** Send:
+
+  ```text
+  Show the workflow diff, adaptation, actual compile output and expected writes.
+  Confirm the compiled lock matches the source and no secrets were introduced.
+  After my approval, commit and push only the reviewed workflow changes and
+  open a PR using the full repository template.
+  Link a real issue or use exactly N/A; validate the body before submission.
+  Read the PR back and stop before merging.
+  ```
+
+- **4. Human merges; then run once.** Send after merge:
+
+  ```text
+  Confirm the approved source and lock are on main, then run this workflow once.
+  Report the run URL, actual job outcomes and every issue or PR it creates.
+  Inspect the generated output against repository evidence.
+  Separate verified findings, false positives and blocked checks.
+  Do not merge generated PRs or trigger additional runs without approval.
+  ```
+
+- **5. Decide whether to keep it.** Send:
+
+  ```text
+  Summarize useful output, noise, observed run cost if available, and likely
+  maintenance. Separate observed values from estimates for a month of runs.
+  Recommend keep, change or remove and explain the tradeoff.
+  Stop for my decision. Any disable/remove change needs separate approval and
+  the normal PR process; do not delete or disable the workflow automatically.
+  ```

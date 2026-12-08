@@ -59,3 +59,65 @@ another piece of work to finish.
   example from your own history.
 - It names one concrete change to try and the result that will show whether
   it helped.
+
+---
+
+## Supplement: talking pitch and step-by-step prompts
+
+### Talking pitch
+
+- "The goal is not to generate a flattering activity report. It is to find one
+  evidence-backed improvement in how we work with Copilot."
+- "Token usage alone does not measure waste or quality. We need a specific
+  example, a sensible change and an observable success measure."
+- "Use only your own authorised history; keep private details out of the
+  reflection."
+
+### Steps
+
+- **1. Establish the accessible history.** In the Copilot app or CLI, send:
+
+  ```text
+  Inspect only my own accessible sessions for this repository from the last
+  seven days. List the session IDs, dates and relevant work; state access gaps.
+  Do not inspect other people's history or other repositories.
+  If no suitable sessions exist, stop. Do not edit files.
+  ```
+
+- **2. Review cost guidance and recommendations.** Send:
+
+  ```text
+  Using only the sessions selected above, use Chronicle's cost guidance and
+  improvement recommendations. Give up to three evidence-backed opportunities.
+  Cite a specific interaction for each and distinguish recorded facts from
+  inference. Do not claim token usage proves waste or quantify unsupported
+  savings. Do not apply recommendations or change repository instructions.
+  ```
+
+- **3. Investigate one recommendation.** Send:
+
+  ```text
+  For the most useful recommendation, show the supporting session example
+  and any relevant repository evidence. Explain the likely cause, uncertainty
+  and a reasonable alternative explanation.
+  Propose one small workflow change and a measurable outcome for my next task.
+  Stop for my choice; do not make changes.
+  ```
+
+- **4. Write the short reflection.** After choosing, send:
+
+  ```text
+  Draft a short reflection in chat: sessions/date range, access limitations,
+  the observed example, the improvement I selected, when I will try it and
+  what result would show it helped. Include relevant Chronicle guidance.
+  Redact secrets and personal or unrelated details.
+  Do not export raw session logs, edit shared instructions or invent a result.
+  ```
+
+- **Optional Copilot CLI convenience:** `/chronicle` opens its picker;
+  `cost-tips`, `tips` and `improve` are documented capabilities. Confirm the
+  history scope before relying on output: some queries span repositories.
+  Treat `improve` recommendations as proposals and decline file changes unless
+  you explicitly approve them.
+- **Finish:** explain the selected improvement. Trying it on another task is a
+  future action, not a requirement to finish this reflection.

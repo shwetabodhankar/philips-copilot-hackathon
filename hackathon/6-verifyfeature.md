@@ -67,3 +67,73 @@ Raise a pull request and merge it into `main`.
 - Every `API-n` and `WEB-n` scenario has a `pass` in the pull request.
 - You can explain which verification findings were real gaps and which were
   not.
+
+---
+
+## Supplement: talking pitch and step-by-step prompts
+
+### Talking pitch
+
+- "Implementation is a claim; verification checks that claim against the
+  approved behavior on main."
+- "We observe every scenario over HTTP or in a real browser. Tests and green CI
+  support the evidence, but do not replace it."
+- "Only a verified feature is archived. QA reports gaps; it does not rewrite
+  the contract or quietly fix the implementation."
+
+### Steps
+
+- **1. Confirm readiness without changing anything.** Send:
+
+  ```text
+  Use the QA Engineer agent for add-customer-details.
+  Confirm both implementation PRs are merged into current main.
+  Read the approved change, both delta specs and tasks.
+  Use openspec-verify-change and report completeness, correctness and coherence.
+  Confirm findings against evidence. Do not fix code or archive yet.
+  ```
+
+- **2. Verify every scenario live.** Send:
+
+  ```text
+  Verify every approved API-n scenario over real HTTP and every WEB-n scenario
+  in a real browser, including all boundary and failure variants.
+  Use disposable SQLite data, not customers.db; set up each scenario's GIVEN.
+  Record pass/fail/blocked with actual requests, responses and browser outcomes.
+  Stop processes you started and close the browser.
+  If any scenario is not pass or a CRITICAL finding remains, stop without
+  archiving or changing code, tests or scenarios.
+  ```
+
+- **3. Review any gaps.** If there are real failures, send:
+
+  ```text
+  List each confirmed gap, affected scenario IDs and observed evidence.
+  Recommend whether backend or frontend delivery owns the fix.
+  Do not implement fixes or change the contract. Keep fixes in separate PRs;
+  verification must be repeated on main after those fixes are merged.
+  ```
+
+- **4. Authorize archival only after all scenarios pass.** Send:
+
+  ```text
+  Use openspec-archive-change for add-customer-details on a separate branch.
+  Sync the delta requirements into the living specs; never archive without sync.
+  Preserve scenario IDs, Delivers lines and unaffected living requirements.
+  Run strict OpenSpec validation and list the resulting specs.
+  Show the archive/spec diff and verification evidence. Stop before a PR.
+  ```
+
+- **5. Review the archive diff, then authorize its PR.** Send:
+
+  ```text
+  Commit and push only the reviewed archive and living-spec changes.
+  Open the archive PR to main using the full repository template and Closes #1.
+  Include one verdict/evidence row per API-n and WEB-n scenario and actual
+  validation output. Validate the body, then read the submitted PR back.
+  Do not change application code, approve or merge the PR.
+  ```
+
+- **6. Human merges** after review and checks. Confirm the feature issue closes
+  and the scenarios appear in the living specs on `main`. In a fork, use its
+  actual feature issue number instead of `#1`.

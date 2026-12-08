@@ -134,3 +134,29 @@ For repository conventions, read
 requirements are in
 [`.github/pull_request_template.md`](.github/pull_request_template.md); the
 release procedure is in [the Cut Release skill](.github/skills/cut-release/SKILL.md).
+
+## Dependency vulnerability triage
+
+The manual [Dependency Vulnerability Triage workflow](.github/workflows/dependency-vulnerability-triage.md)
+restores and audits the solution and frontend, including transitive and
+development dependencies, without upgrading packages or running npm lifecycle
+scripts. It publishes one `type: chore` issue, even for clean results. Raw
+stdout, stderr and command exit codes are retained in the run's
+`dependency-audits` artifact for seven days. Incomplete audits are reported in
+that issue and fail the final verification job rather than being called clean.
+Startup, authentication or publication failures can prevent issue creation;
+a run without its required issue cannot pass verification.
+
+The workflow uses `copilot-requests: write`, not a PAT. This requires an
+organization-owned repository with eligible centralized Copilot billing and
+Actions access; it cannot run with that authentication in a personal repository.
+
+After editing its Markdown source, validate and regenerate the lock file:
+
+```bash
+node --test scripts/dependency-vulnerability-triage.test.mjs
+gh aw compile dependency-vulnerability-triage --strict
+```
+
+Commit the source and generated lock together. Never hand-edit the lock.
+Compilation does not execute the audits or publish an issue.
